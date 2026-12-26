@@ -1,0 +1,11 @@
+.venv*/
+__pycache__/
+.DS_Store
+.env
+.env.*
+indexes/
+data/
+evidence/
+generated/
+jobs/
+tool-bench/

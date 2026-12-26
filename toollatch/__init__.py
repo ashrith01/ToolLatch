@@ -1,0 +1,1 @@
+"""ToolLatch local tool discovery."""

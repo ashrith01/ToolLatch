@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A walkthrough of ToolLatch, a local search engine for AI assistant tools.">
+  <title>ToolLatch · Tool discovery walkthrough</title>
+  <link rel="stylesheet" href="assets/guide.css">
+  <script src="assets/examples.js" defer></script>
+  <script src="assets/guide.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="./"><span aria-hidden="true" class="mark">T</span> ToolLatch</a>
+      <nav aria-label="Page navigation">
+        <a href="#benchmark">Benchmark</a>
+        <a href="https://github.com/ashrith01/ToolLatch">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Find the right tools<br>for the task.</h1>
+      <p>ToolLatch combines keyword search and semantic search to give an AI assistant a shortlist of up to ten tools.</p>
+    </section>
+    <section class="walkthrough" aria-labelledby="walkthrough-title">
+      <header class="walkthrough-head">
+        <div>
+          <h2 id="walkthrough-title">Walk through a request</h2>
+          <p>Saved results from the 18-tool example catalog, ranked by relevance. The assistant decides call order.</p>
+        </div>
+        <div class="options" role="group" aria-label="Example request">
+          <button type="button" data-example="issues" aria-pressed="true">Assign an issue</button>
+          <button type="button" data-example="orders" aria-pressed="false">Find a receipt</button>
+        </div>
+      </header>
+      <div class="columns" id="example-result" aria-live="polite">
+        <article class="request">
+          <h3>Request</h3>
+          <p id="input"></p>
+          <h3>Clauses to cover</h3>
+          <ol id="clauses"></ol>
+        </article>
+        <article class="shortlist">
+          <h3>Ranked shortlist</h3>
+          <ol id="top-tools"></ol>
+          <details id="more">
+            <summary id="more-label">Show remaining tools</summary>
+            <ol id="more-tools" start="4"></ol>
+          </details>
+        </article>
+      </div>
+      <noscript><p>Enable JavaScript to switch examples and inspect the tool lists.</p></noscript>
+    </section>
+    <section id="benchmark" class="benchmark" aria-labelledby="benchmark-title">
+      <div>
+        <h2 id="benchmark-title">Sealed Test benchmark</h2>
+        <p>Completeness means every reference tool appears in the top ten. Warm p95 is the time within which 95% of measured searches finished after startup.</p>
+      </div>
+      <dl>
+        <div><dt>Tools searched</dt><dd>44,453</dd></div>
+        <div><dt>Complete shortlists</dt><dd>38.22%</dd></div>
+        <div><dt>Warm p95</dt><dd>226 ms</dd></div>
+      </dl>
+      <a href="https://github.com/ashrith01/ToolLatch/tree/main/evaluation">View benchmark methodology ↗</a>
+    </section>
+  </main>
+</body>
+</html>
