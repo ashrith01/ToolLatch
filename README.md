@@ -6,11 +6,19 @@ that cover different parts of the request.
 
 [Interactive walkthrough](https://ashrith01.github.io/ToolLatch/) · [Quickstart](#quickstart) · [Architecture](#architecture) · [Results](#results)
 
+## TL;DR
+
+| What we tested | What happened |
+| --- | --- |
+| **Retrieval across 44,453 tools** | On 4,861 sealed Test queries, Clause-Coverage Greedy found every required tool in the top ten **38.22%** of the time vs. **34.97%** for S1 (exact McNemar *p* = 6.73 × 10⁻¹³). Warm p95 was **226 ms**. |
+| **Host reliability with known-good tools** | Mock workflow passes improved from **0/4 to 3/4**, with **zero unintended writes**. |
+| **Live discovery against 1,598 mock MCP tools** | **Arms A–C each passed 0/4**. Arm D’s best shortlist matched **3/15** reference tools, below its **10/15** gate, so its workflows were never run. |
+
+[Evaluation methods and execution checks](evaluation/README.md)
+
 [![ToolLatch walkthrough showing a request to find a login issue and update its assignee, the two clauses, and the first tools in the shortlist](docs/assets/walkthrough.png)](https://ashrith01.github.io/ToolLatch/)
 
-The walkthrough replays saved output from the bundled example catalog. On the
-separate **44,453-tool** benchmark, ToolLatch found every required tool in the
-top ten for **38.22%** of sealed Test requests at **226 ms** warm p95.
+The walkthrough replays saved output from the bundled example catalog.
 
 ## Quickstart
 
@@ -101,29 +109,36 @@ single-reference requests. [Methodology and grade export](evaluation/README.md)
 This follow-up uses the full public release reported in Arcade’s paper,
 with **7,961 requests**, **44,453 tools**, and the same top-ten metrics.
 
-| System | Completeness@10 | Recall@10 |
-| --- | ---: | ---: |
-| ToolLatch BM25 reference | 30.59% | 39.13% |
-| **ToolLatch** | **39.15%** | **48.56%** |
-| Arcade BM25 reference, published | 28.82% | 37.0% |
-| Arcade Tool Recommendation, published | 45.23% | 55.2% |
+| System and evaluation set | Queries | Completeness@10 | Recall@10 |
+| --- | ---: | ---: | ---: |
+| **ToolLatch, full ToolRet** | **7,961** | **39.15%** | **48.56%** |
+| **ToolLatch, held out from development** | **5,661** | **35.14%** | **42.56%** |
+| ToolLatch BM25 reference, full ToolRet | 7,961 | 30.59% | 39.13% |
+| Arcade BM25 reference, published full ToolRet | 7,961 | 28.82% | 37.0% |
+| Arcade Tool Recommendation, published full ToolRet | 7,961 | 45.23% | 55.2% |
 
-ToolLatch uses raw requests. Arcade used a fixed production instruction and
-a trained retriever and reranker. The full release also includes **2,300**
-requests used to select ToolLatch’s configuration. The sealed results above
-measure ToolLatch on separate held-out sources. [Full ToolRet methodology](evaluation/README.md#full-toolret-comparison) · [Arcade paper](https://arxiv.org/abs/2610.23707)
+The **5,661-query** row excludes all **2,300** development queries and includes
+197 ToolBench-SAM queries previously kept out of the stricter source-held-out
+evaluation. The sealed Validation and Test splits above contain 5,464 queries.
+ToolLatch uses BM25, a zero-shot local 0.6B encoder, and deterministic clause
+coverage (no reranker, **$0 paid API cost**), while Arcade uses a fine-tuned
+dense retriever and a fine-tuned cross-encoder. [Full ToolRet methodology](evaluation/README.md#full-toolret-comparison) · [Arcade paper](https://arxiv.org/html/2610.23707v1#S2.SS3)
 
-Apple’s *Plan or Retrieve First?* motivated the look at planning before
-search. An exact comparison is pending the study’s query IDs, reference
-trajectories, and API registry. [Apple paper](https://aclanthology.org/2026.emnlp-industry.19/) · [Replication status](evaluation/README.md#apple-toolbench-replication-status)
+### Related work
+
+Apple’s *Plan or Retrieve First?* inspired **S1**, our Abstract Tool Stubs
+control. We used a local 3B model (`qwen2.5:3b`) to test whether planning first
+could reproduce that retrieval gain on ToolRet at **$0 paid API cost**. An
+exact Apple comparison is pending verification of the 500 query IDs, reference
+trajectories, and 46,984-API registry. [Apple paper](https://arxiv.org/abs/2610.19068) · [Replication status](evaluation/README.md#apple-toolbench-replication-status)
 
 ## Verify
 
 ```bash
-python -m unittest discover -s tests -v
-python evaluation/verify.py
+python3 evaluation/verify.py
 ```
 
-The first command checks the retrieval logic and index round trip. The second
-recalculates the final aggregate metrics from the public grade export.
-It uses recorded test outcomes and timings without rerunning the benchmark.
+Run from the repository root to check the public grade export’s SHA-256 and
+replay the sealed Clause-Coverage results from saved grades. It uses Python
+3.12’s standard library and runs without a model or network access.
+[Replay scope](evaluation/README.md#replay-the-published-results)

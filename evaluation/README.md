@@ -11,9 +11,9 @@ were retained.
 
 ## Read the results
 
-- [results.json](results.json) contains the final configuration’s metrics, the historical BM25 reference aggregates, and SHA-256 references to the original run.
+- [results.json](results.json) contains the final configuration’s metrics, the historical BM25 reference aggregates, and SHA-256 provenance for the original run.
 - [grades.csv](grades.csv) contains one numerical row per held-out request for the final configuration. It contains the source, target count, hit counts and recorded timing.
-- `python evaluation/verify.py` checks the grade export hash and recomputes the reported final metrics.
+- [Replay the published results](#replay-the-published-results) from the public grade export.
 
 Pooled Completeness@10 weights each request equally. Equal-source Completeness@10
 averages the completion rates of sources in the split. Union coverage counts a
@@ -23,11 +23,34 @@ nearest-rank timing after excluding the first three requests in each split.
 The original run used PyTorch MPS on an Apple M4 with FP16 embeddings. CPU mode
 uses FP32 and can produce different rankings and timings.
 
-The export supports offline verification of ToolLatch’s aggregate calculations
-from recorded hits and timings. It contains neither raw predictions nor the
-BM25 per-request grades. Rebuilding an index lets you run the same retrieval
-algorithm on new requests. Embedding
-builds are hardware- and environment-dependent.
+## Replay the published results
+
+From the repository root, run:
+
+```bash
+python3 evaluation/verify.py
+```
+
+This command checks `public_grade_export_sha256` in [results.json](results.json)
+and recomputes the sealed Validation and Test metrics for Clause-Coverage
+Greedy from [grades.csv](grades.csv). It uses saved hits and timings and runs
+offline with Python 3.12’s standard library. The original protocol, prediction
+seal and grade hashes are provenance references to the experiment archive.
+The full ToolRet comparison and mock workflow checks below are historical
+summaries. The public replay covers the sealed retrieval export.
+
+## Execution checks
+
+The **host reliability gate** supplied known-good tools for all four mock
+workflows. Passes increased from **0/4 to 3/4**, and the preservation and
+history checks found **zero unintended writes**. The refund workflow stopped
+on read retries before attempting a write.
+
+The **live discovery check** searched a separate 1,598-tool mock MCP catalog.
+A fixed shortlist (A), prerequisite lookup (B), and server-scoped search (C)
+each passed **0/4** workflows. Pre-turn routing (D) matched **3/15** reference
+tools on the primary route and **2/15** on its pivot. Both were below the
+**10/15** gate, so Arm D stopped before workflow execution.
 
 ## Full ToolRet comparison
 
@@ -41,12 +64,19 @@ set aside from the sealed evaluation. The frozen Clause-Coverage Greedy
 configuration ran on each raw query. All 5,464 top-ten rankings on the
 original Validation and Test splits matched the sealed predictions exactly.
 
-| Full-release result | Completeness@10 | Recall@10 |
-| --- | ---: | ---: |
-| ToolLatch BM25 reference | 30.59% (2,435/7,961) | 39.13% |
-| ToolLatch | 39.15% (3,117/7,961) | 48.56% |
-| Arcade BM25 reference, published | 28.82% | 37.0% |
-| Arcade Tool Recommendation, published | 45.23% | 55.2% |
+| System and evaluation set | Queries | Completeness@10 | Recall@10 |
+| --- | ---: | ---: | ---: |
+| **ToolLatch, full ToolRet** | **7,961** | **39.15% (3,117/7,961)** | **48.56%** |
+| **ToolLatch, held out from development** | **5,661** | **35.14% (1,989/5,661)** | **42.56%** |
+| ToolLatch BM25 reference, full ToolRet | 7,961 | 30.59% (2,435/7,961) | 39.13% |
+| Arcade BM25 reference, published full ToolRet | 7,961 | 28.82% | 37.0% |
+| Arcade Tool Recommendation, published full ToolRet | 7,961 | 45.23% | 55.2% |
+
+The 5,661-query row is a recalculation from saved grades that excludes all
+2,300 development query IDs. It combines the 5,464 original Validation and
+Test queries with 197 ToolBench-SAM queries, which share an origin with a
+development source and were excluded from the stricter source-held-out
+evaluation. The original 5,464-query slice scored 36.16% Completeness@10.
 
 | Category | Queries | ToolLatch C@10 | Arcade C@10 | ToolLatch R@10 | Arcade R@10 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -55,16 +85,21 @@ original Validation and Test splits matched the sealed predictions exactly.
 | Customized applications | 982 | 23.83% | 27.19% | 37.26% | 42.65% |
 
 ToolLatch gained **8.57 percentage points** over its own BM25 run. Arcade
-reported a **16.41-point** gain over its BM25 run. The dataset and metric
-match, while the systems use different evaluation setups. Arcade applied
-its fixed production search instruction and trained retrieval and reranking
-models. ToolLatch used the raw requests and includes 2,300 requests that
-informed configuration selection. The original 5,464 held-out requests
-scored **36.16% Completeness@10** as a separate slice. Arcade reports aggregate
-scores, so a paired significance test between the two systems is unavailable.
-[Arcade methodology and reported scores](https://arxiv.org/html/2610.23707v1#S3.SS1)
+reported a **16.41-point** gain over its BM25 run. ToolLatch uses BM25, a
+zero-shot local 0.6B encoder, and deterministic clause coverage (no reranker,
+**$0 paid API cost**), while Arcade uses a fine-tuned dense retriever and a
+fine-tuned cross-encoder. ToolLatch used raw requests, and Arcade included its
+fixed production search instruction. Arcade’s published figures are aggregate
+scores, which support comparisons over the full release. [Arcade architecture, methodology, and scores](https://arxiv.org/html/2610.23707v1#S2.SS3)
 
 ## Apple ToolBench replication status
+
+Apple’s *Plan or Retrieve First?* (arXiv:2610.19068) inspired the **Abstract
+Tool Stubs (S1)** control. S1 used a local 3B model (`qwen2.5:3b`) to generate
+hypothetical tool names and short explanations, then merged stub searches with
+the original-query results. We tested whether planning with stubs would
+reproduce a retrieval gain on ToolRet at **$0 paid API cost**.
+[Apple’s architecture](https://arxiv.org/html/2610.19068v1#S2.SS1)
 
 Apple reports a 500-query ToolBench evaluation with 200 G1, 200 G2, and 100
 G3 queries against a deduplicated 46,984-API registry. Its Recall@5 and
