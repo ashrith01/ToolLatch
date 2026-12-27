@@ -96,15 +96,26 @@ requests with multiple reference tools. On Test, ToolLatch completed
 **327/1,583 (20.66%)** of these requests and **1,531/3,278 (46.71%)** of
 single-reference requests. [Methodology and grade export](evaluation/README.md)
 
-### Related research
+### Full ToolRet comparison with Arcade
 
-| Work | Published result and connection to ToolLatch |
-| --- | --- |
-| Apple, *Plan or Retrieve First?* | On 500 ToolBench requests, direct retrieval led on the single-tool group (**37.2% vs. 28.9% Recall@5**). Planning first led on same-category multi-tool requests (**18.8% vs. 14.3%**). ToolLatch uses deterministic clause coverage and evaluates on different request groups. |
-| Arcade, *Tool Recommendation for Multi-Step Agents* | On all 7,961 ToolRet queries, their trained retriever and reranker lifted Completeness@10 from **28.82% to 45.23%** over BM25. ToolLatch's sealed Test lift was **29.81% to 38.22%** using the same catalog size and a different harness. |
+This follow-up uses the full public release reported in Arcade’s paper,
+with **7,961 requests**, **44,453 tools**, and the same top-ten metrics.
 
-The papers use different models, instructions and evaluation protocols. Each
-lift describes a comparison within its own setup. [Apple paper](https://arxiv.org/abs/2610.19068) · [Arcade paper](https://arxiv.org/abs/2610.23707) · [ToolRetrieval dataset](https://huggingface.co/datasets/mteb/ToolRetrieval/tree/76d45e560059754e289ea202462865a585679619)
+| System | Completeness@10 | Recall@10 |
+| --- | ---: | ---: |
+| ToolLatch BM25 reference | 30.59% | 39.13% |
+| **ToolLatch** | **39.15%** | **48.56%** |
+| Arcade BM25 reference, published | 28.82% | 37.0% |
+| Arcade Tool Recommendation, published | 45.23% | 55.2% |
+
+ToolLatch uses raw requests. Arcade used a fixed production instruction and
+a trained retriever and reranker. The full release also includes **2,300**
+requests used to select ToolLatch’s configuration. The sealed results above
+measure ToolLatch on separate held-out sources. [Full ToolRet methodology](evaluation/README.md#full-toolret-comparison) · [Arcade paper](https://arxiv.org/abs/2610.23707)
+
+Apple’s *Plan or Retrieve First?* motivated the look at planning before
+search. An exact comparison is pending the study’s query IDs, reference
+trajectories, and API registry. [Apple paper](https://aclanthology.org/2026.emnlp-industry.19/) · [Replication status](evaluation/README.md#apple-toolbench-replication-status)
 
 ## Verify
 

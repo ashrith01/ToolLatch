@@ -29,6 +29,50 @@ BM25 per-request grades. Rebuilding an index lets you run the same retrieval
 algorithm on new requests. Embedding
 builds are hardware- and environment-dependent.
 
+## Full ToolRet comparison
+
+The follow-up used the ToolRet authors’ pinned [query release](https://huggingface.co/datasets/mangopy/ToolRet-Queries/tree/b8c76ad3349ff17497b6bdb28bb5b8f61a0f6445)
+and [tool catalog](https://huggingface.co/datasets/mangopy/ToolRet-Tools).
+The 7,961 queries, 44,453 tools, and mean of 1.77 reference tools per query
+match Arcade’s description of the released data. Every catalog ID and parsed
+definition matched ToolLatch’s frozen index. We kept all 35 sources and all
+rows, including one blank request and the 197 ToolBench-SAM queries previously
+set aside from the sealed evaluation. The frozen Clause-Coverage Greedy
+configuration ran on each raw query. All 5,464 top-ten rankings on the
+original Validation and Test splits matched the sealed predictions exactly.
+
+| Full-release result | Completeness@10 | Recall@10 |
+| --- | ---: | ---: |
+| ToolLatch BM25 reference | 30.59% (2,435/7,961) | 39.13% |
+| ToolLatch | 39.15% (3,117/7,961) | 48.56% |
+| Arcade BM25 reference, published | 28.82% | 37.0% |
+| Arcade Tool Recommendation, published | 45.23% | 55.2% |
+
+| Category | Queries | ToolLatch C@10 | Arcade C@10 | ToolLatch R@10 | Arcade R@10 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Web | 5,230 | 43.96% | 45.60% | 54.24% | 56.81% |
+| Code | 1,749 | 33.39% | 54.26% | 37.90% | 57.25% |
+| Customized applications | 982 | 23.83% | 27.19% | 37.26% | 42.65% |
+
+ToolLatch gained **8.57 percentage points** over its own BM25 run. Arcade
+reported a **16.41-point** gain over its BM25 run. The dataset and metric
+match, while the systems use different evaluation setups. Arcade applied
+its fixed production search instruction and trained retrieval and reranking
+models. ToolLatch used the raw requests and includes 2,300 requests that
+informed configuration selection. The original 5,464 held-out requests
+scored **36.16% Completeness@10** as a separate slice. Arcade reports aggregate
+scores, so a paired significance test between the two systems is unavailable.
+[Arcade methodology and reported scores](https://arxiv.org/html/2610.23707v1#S3.SS1)
+
+## Apple ToolBench replication status
+
+Apple reports a 500-query ToolBench evaluation with 200 G1, 200 G2, and 100
+G3 queries against a deduplicated 46,984-API registry. Its Recall@5 and
+Precision@5 use labels from reference trajectories. The paper and its public
+source archive provide the prompts and index settings. The exact query IDs,
+trajectory-based labels, and registry manifest still need to be verified
+before scoring ToolLatch on that evaluation. [Apple data and metrics](https://arxiv.org/html/2610.19068v1#S2.SS2) · [Official ToolBench release](https://github.com/OpenBMB/ToolBench#data-release)
+
 ## Build a local index
 
 Once the [quickstart](../README.md#quickstart) works, you can save an index and
